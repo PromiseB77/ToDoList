@@ -75,5 +75,3 @@ struct AddReminderView_Previews: PreviewProvider {
     }
   }
 }
-
-

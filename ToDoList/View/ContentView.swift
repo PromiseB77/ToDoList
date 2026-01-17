@@ -8,10 +8,7 @@
 import SwiftUI
 
 struct ContentView: View {
-    @State private var reminderToEdit: Reminder?
-    @State private var editedTitle: String = ""
-
-    @State private var reminders = Reminder.samples
+    @StateObject var viewModel = ViewModel()
     @State private var isAddReminderDialogPresented = false
 
     private func presentAddReminderView() {
@@ -21,7 +18,7 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             List {
-                ForEach($reminders) { $reminder in
+                ForEach($viewModel.reminders) { $reminder in
                     HStack {
                         Image(
                             systemName: reminder.isCompleted
@@ -37,26 +34,26 @@ struct ContentView: View {
                     }
                     .swipeActions {
                         Button {
-                            reminderToEdit = reminder
-                            editedTitle = reminder.title
+                            viewModel.reminderToEdit = reminder
+                            viewModel.editedTitle = reminder.title
                         } label: {
                             Label("Edit", systemImage: "pencil")
                         }
                         .tint(.blue)
 
                         Button(role: .destructive) {
-                            if let index = reminders.firstIndex(where: {
+                            if let index = viewModel.reminders.firstIndex(where: {
                                 $0.id == reminder.id
                             }) {
-                                reminders.remove(at: index)
+                                viewModel.reminders.remove(at: index)
                             }
                         } label: {
                             Label("Delete", systemImage: "trash")
                         }
                     }
                 }
-                .onDelete(perform: deleteReminder)
-                .onMove(perform: moveReminder)
+                .onDelete(perform: viewModel.deleteReminder)
+                .onMove(perform: viewModel.moveReminder)
 
             }
             .navigationTitle("Reminders")
@@ -77,29 +74,17 @@ struct ContentView: View {
             }
             .sheet(isPresented: $isAddReminderDialogPresented) {
                 AddReminderView { reminder in
-                    reminders.append(reminder)
+                    viewModel.add(reminder)
                 }
             }
-            .sheet(item: $reminderToEdit) { editingReminder in
-                EditReminderView(editedTitle: $editedTitle) {
-                    if let index = reminders.firstIndex(where: {
-                        $0.id == editingReminder.id
-                    }) {
-                        reminders[index].title = editedTitle
-                    }
-                    reminderToEdit = nil  // dismiss
+            .sheet(item: $viewModel.reminderToEdit) { item in
+                EditReminderView(editedTitle: $viewModel.editedTitle) {
+                    viewModel.editReminder(item)
                 }
             }
         }
     }
 
-    private func deleteReminder(at offsets: IndexSet) {
-        reminders.remove(atOffsets: offsets)
-    }
-
-    private func moveReminder(from source: IndexSet, to destination: Int) {
-        reminders.move(fromOffsets: source, toOffset: destination)
-    }
 }
 
 struct ContentView_Previews: PreviewProvider {
