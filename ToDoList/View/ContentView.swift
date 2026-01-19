@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State private var showRegistration = false
     @StateObject var viewModel = ViewModel()
     @State private var isAddReminderDialogPresented = false
 
